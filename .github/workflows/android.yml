@@ -1,0 +1,65 @@
+# This workflow builds a debug APK from an Android project.
+# It is designed to package a web app (e.g., from Google AI Studio) into an Android WebView app.
+
+name: Build Debug APK
+
+# Controls when the workflow will run
+on:
+  # Triggers the workflow on push or pull request events but only for the "main" branch
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+  # Allows you to run this workflow manually from the Actions tab
+  workflow_dispatch:
+
+# A workflow run is made up of one or more jobs that can run sequentially or in parallel
+jobs:
+  # This workflow contains a single job called "build"
+  build:
+    # The type of runner that the job will run on
+    runs-on: ubuntu-latest
+
+    # Steps represent a sequence of tasks that will be executed as part of the job
+    steps:
+      # Checks-out your repository under $GITHUB_WORKSPACE, so your job can access it
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # Set up Java (JDK 17 is recommended for Android Gradle Plugin 8+)
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      # Set up Android SDK
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      # (Optional) If your project uses Node.js to build the web assets first,
+      # uncomment the following steps and adjust the commands as needed.
+      # - name: Set up Node.js
+      #   uses: actions/setup-node@v4
+      #   with:
+      #     node-version: '20'
+      # - name: Install dependencies and build web assets
+      #   run: |
+      #     npm install
+      #     npm run build
+
+      # Make the Gradle wrapper executable (needed on Linux)
+      - name: Grant execute permission for gradlew
+        run: chmod +x gradlew
+
+      # Build the debug APK using Gradle
+      - name: Build Debug APK
+        run: ./gradlew assembleDebug
+
+      # Upload the generated APK as an artifact so you can download it from the Actions tab
+      - name: Upload Debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: debug-apk
+          path: app/build/outputs/apk/debug/*.apk
